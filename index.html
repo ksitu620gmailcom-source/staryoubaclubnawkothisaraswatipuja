@@ -1,0 +1,124 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saraswati ka vardaan</title>
+<meta name="claude:search" content="A Saraswati Puja quiz game in Hindi. Answer questions so Maa Saraswati gives books, pens and other gifts to the children, with music and petals.">
+<style>
+html,body{margin:0;height:100%;font-family:sans-serif;background:#ffd95e;color:#5a1a0c}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box}
+canvas{flex:1;min-height:0;width:100%}
+#q{font-size:18px;font-weight:bold;text-align:center;padding:8px}
+#a{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+button{font-size:16px;padding:12px;border:2px solid #b3261e;border-radius:10px;background:#fff8e1;color:inherit}
+</style>
+<canvas id="c"></canvas><div id="q"></div><div id="a"></div>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
+const G=`Maa Saraswati kiski devi hain?|Vidya|Dhan|Varsha|Krishi
+Maa Saraswati ka vahan kya hai?|Hans|Sher|Chooha|Bail
+Maa ke haath mein kaunsa vadya hai?|Veena|Tabla|Dhol|Shehnai
+Saraswati Puja kis din hoti hai?|Basant Panchami|Holi|Diwali|Chhath
+Is din kis rang ke kapde shubh mante hain?|Peela|Kaala|Bhoora|Slaty
+Maa kis phool par virajti hain?|Kamal|Gulab|Champa|Genda
+Hindi varnamala ka pehla akshar?|अ|क|म|ह
+Hafte mein kitne din hote hain?|7|5|6|8
+Bihar ki rajdhani kya hai?|Patna|Gaya|Ranchi|Bhagalpur
+Puja mein bachche kya rakhte hain?|Kitab-kalam|Chappal|Gend|Mobile
+Suraj kis disha se ugta hai?|Poorab|Paschim|Uttar|Dakshin
+Indradhanush mein kitne rang?|7|5|6|9
+Bharat ka rashtriya pakshi?|Mor|Tota|Kabootar|Hans
+Bharat ka rashtriya pashu?|Bagh|Sher|Haathi|Ghoda
+Bharat ka rashtriya phool?|Kamal|Gulab|Genda|Chameli
+Ek saal mein kitne mahine?|12|10|11|13
+Tirange mein sabse upar kaunsa rang?|Kesariya|Safed|Hara|Neela
+Basant Panchami kis Hindu mahine mein?|Magh|Sawan|Kartik|Ashwin
+Bharat ki rajdhani?|New Delhi|Mumbai|Kolkata|Chennai
+Rashtragaan kisne likha?|Rabindranath Tagore|Bankim Chandra|Premchand|Dinkar
+Vande Mataram kisne likha?|Bankim Chandra|Tagore|Nirala|Kabir
+Begusarai kis rajya mein hai?|Bihar|Jharkhand|Odisha|Assam
+Paani ka sootra?|H₂O|CO₂|O₂|NaCl
+Sabse bada grah?|Brihaspati|Shani|Mangal|Prithvi
+Laal grah kise kehte hain?|Mangal|Shukra|Budh|Shani
+Rashtrakavi Dinkar ka janm kis zile mein?|Begusarai|Patna|Gaya|Darbhanga
+Rashmirathi ke rachayita?|Dinkar|Nirala|Premchand|Tulsidas
+Godan kisne likha?|Premchand|Dinkar|Renu|Mahadevi Verma
+Bharat ke pehle Rashtrapati?|Rajendra Prasad|Nehru|Patel|Ambedkar
+Samvidhan kab lagu hua?|26 January 1950|15 August 1947|2 October 1949|26 November 1950
+Manav shareer ki sabse badi haddi?|Femur|Tibia|Humerus|Pasli
+Paudhe kaunsi gas lete hain?|Carbon dioxide|Oxygen|Nitrogen|Hydrogen
+Nalanda kis rajya mein hai?|Bihar|Uttar Pradesh|Bengal|MP
+Sabse bada mahasagar?|Prashant|Atlantic|Hind|Arctic
+Shunya se judi Bharatiya vidwan?|Aryabhata|Charak|Panini|Kalidas
+Ashtadhyayi ke rachayita?|Panini|Patanjali|Kautilya|Valmiki
+Meghadootam kisne likha?|Kalidas|Valmiki|Banabhatta|Bhasa
+Prakash ki chaal lagbhag?|3 lakh km/s|3 hazaar km/s|340 m/s|30 lakh km/s
+DNA ka aakar kaisa hota hai?|Double helix|Gola|Seedhi rekha|Trikon
+Arthashastra kisne likhi?|Kautilya|Megasthenes|Ashoka|Harsha`.split('\n').map(l=>l.split('|'));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function math(L){let q,v;const k=Math.ceil(L/5);
+ if(k<3){const m=k===1?10+L*2:L*12,a=rnd(5,m),b=rnd(2,m);if(L%2){q=a+' + '+b;v=a+b}else{q=(a+b)+' − '+b;v=a}}
+ else{const a=rnd(L-8,L),b=rnd(3,k===3?9:15),d=k===4?rnd(10,50):0;q=a+' × '+b+(d?' + '+d:'');v=a*b+d}
+ return[q+' = ?',...[v,v+1,v+10,v>2?v-2:v+2].map(String)]}
+const gifts=['📘','🖊️','📚','🎨','🎵'],kids=['👧','👦','🧒','👧🏽'],have=[[],[],[],[]],prize=['✏️','🖍️','📏','📒','🖊️','🎒','🎨','📚','⚽','🏏','🧸','🪁','⌚','🎸','🔭','🚲','💻','🥇','🏆','👑'];
+let level=1,won=[],Q,n=0,score=0,fly=null,petals=[],ac;
+try{const d=JSON.parse(localStorage.getItem('vardaan'));if(d){level=d.level;won=d.won}}catch(e){}
+const save=()=>{try{localStorage.setItem('vardaan',JSON.stringify({level,won}))}catch(e){}};
+function tune(f){try{ac=ac||new AudioContext();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.frequency.value=h;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.6)})}catch(e){}}
+function start(){n=score=0;fly=null;petals=[];have.forEach(h=>h.length=0);Q=[G[2*level-2],G[2*level-1],math(level),math(level),math(level)];ask()}
+function ask(){
+ $('a').innerHTML='';
+ if(n>=Q.length){const full=score===Q.length;
+  if(full&&!won.includes(level)){won.push(level);save()}
+  $('q').textContent=full?'🎁 Level '+level+': poore '+score+'/5! Uphaar mila '+prize[level-1]:'Level '+level+': '+score+'/5. Uphaar ke liye 5/5 chahiye.';
+  if(full){tune([523,659,784,1047,784,1047]);for(let i=0;i<80;i++)petals.push([Math.random(),-Math.random(),.2+Math.random()*.3])}
+  if(level<20)btn('Agla level ▶',()=>{level++;save();start()});else btn('Level 1 se khelo',()=>{level=1;save();start()});
+  btn('Dobara khelo',start);btn('Mere uphaar ('+won.length+'/20)',()=>{$('q').textContent=won.length?won.map(l=>prize[l-1]).join(' '):'Abhi koi uphaar nahi. 5/5 lao!'});return}
+ $('q').textContent='Level '+level+'/20 · ⭐'+score+' · '+(n+1)+'/5. '+Q[n][0];
+ let miss=false;
+ Q[n].slice(1).map((t,i)=>[Math.random(),t,i===0]).sort((a,b)=>a[0]-b[0]).forEach(([,t,ok])=>btn(t,e=>{
+  if(fly)return;
+  if(!ok){miss=true;e.target.disabled=true;e.target.style.opacity=.4;tune([220]);return}
+  if(!miss)score++;
+  for(let i=0;i<30;i++)petals.push([Math.random(),-Math.random()*.5,.4+Math.random()*.4]);
+  fly={g:gifts[n],k:n%4,t:0};tune([523,659,784])}))
+}
+function btn(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;$('a').append(b)}
+function dot(X,Y,r,col,ry){x.beginPath();x.ellipse(X,Y,r,ry||r,0,0,7);x.fillStyle=col;x.fill()}
+function poly(col,p){x.beginPath();p.forEach((a,i)=>i?x.lineTo(...a):x.moveTo(...a));x.fillStyle=col;x.fill()}
+function line(col,w,a,b,d,e){x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.stroke()}
+function txt(t,X,Y,s){x.font=s+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(t,X,Y)}
+function devi(){
+ for(let i=0;i<24;i++){const a=i*Math.PI/12;line('#ffb300',3,Math.cos(a)*58,-95+Math.sin(a)*58,Math.cos(a)*72,-95+Math.sin(a)*72)}
+ dot(0,-95,55,'#fff3b0');dot(0,-84,35,'#22120c',44);
+ poly('#fffdf5',[[-28,-55],[28,-55],[75,70],[-75,70]]);line('#e0a100',7,-70,68,70,68);line('#e0a100',7,-26,-52,35,60);
+ dot(0,-90,25,'#f2c09a',29);
+ poly('#e0a100',[[-24,-112],[-20,-140],[-9,-126],[0,-150],[9,-126],[20,-140],[24,-112]]);dot(0,-122,4,'#c4161c');
+ for(const k of[-1,1]){line('#22120c',2,k*14,-95,k*6,-94);dot(k*10,-91,2.5,'#22120c');dot(k*25,-78,4,'#e0a100')}
+ dot(0,-103,2,'#c4161c');x.beginPath();x.arc(0,-83,8,.4,2.7);x.strokeStyle='#a3231f';x.lineWidth=2;x.stroke();
+ line('#8a3d12',9,-50,35,55,-45);dot(-52,37,23,'#a9521c');dot(55,-45,13,'#a9521c');
+ line('#f2c09a',10,-30,-45,-30,20);line('#f2c09a',10,30,-45,40,-25);dot(-30,22,7,'#f2c09a');dot(40,-24,7,'#f2c09a');
+ for(let i=-4;i<=4;i++){x.save();x.translate(i*20,88);x.rotate(i*.14);dot(0,0,13,i%2?'#f48fb1':'#ec6a9c',28);x.restore()}
+}
+function draw(){
+ const r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+ if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=W*r;c.height=H*r}
+ x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,H);
+ const s=Math.min(W/300,(H-176)/270),cx=W/2,cy=96+160*s;
+ poly('#5b1650',[[20,64],[W-20,64],[W-20,H-65],[20,H-65]]);
+ for(let i=20;i<W-20;i+=30)poly(i%60<30?'#d6336c':'#f08c00',[[i,64],[Math.min(i+30,W-20),64],[Math.min(i+15,W-20),96]]);
+ for(const X of[4,W-24]){poly('#b3261e',[[X,45],[X+20,45],[X+20,H-60],[X,H-60]]);for(let y=60;y<H-70;y+=18)dot(X+10,y,7,y%36<18?'#ff8c00':'#ffd000')}
+ poly('#8e1b14',[[4,4],[W-4,4],[W-4,62],[4,62]]);x.strokeStyle='#ffd000';x.lineWidth=3;x.strokeRect(8,8,W-16,50);
+ x.font='bold '+Math.min(22,W/17)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffe27a';x.fillText('⭐ STAR YOUBA CLUB ⭐',W/2,23,W-28);x.font='bold 17px sans-serif';x.fillStyle='#fff';x.fillText('Nawkothi',W/2,45);
+ for(let i=0;i<=W;i+=20)dot(i,68+Math.sin(i/W*Math.PI*3)**2*14,7,i%40?'#ff8c00':'#ffb300');
+ const tick=Math.floor(Date.now()/350);for(let i=0;i<=W;i+=18)dot(i,H-62,4,['#ff3b3b','#2ee66b','#ffe600','#33b5ff'][(i/18+tick)%4|0]);
+ x.save();x.translate(cx,cy);x.scale(s,s);devi();x.restore();
+ txt('🦢',cx+115*s,cy+65*s,44*s);txt('🪔',cx-118*s,cy+75*s,36*s);
+ kids.forEach((k,i)=>{const X=W*(i+.5)/4;txt(k,X,H-42,42);txt(have[i].join(''),X,H-12,18)});
+ if(fly){fly.t+=.02;const t=fly.t,X=W*(fly.k+.5)/4;txt(fly.g,cx+(X-cx)*t,cy+(H-42-cy)*t-Math.sin(t*Math.PI)*60,36);txt('✨',cx+(X-cx)*t-20,cy+(H-42-cy)*t-Math.sin(t*Math.PI)*60,20);
+  if(t>=1){have[fly.k].push(fly.g);fly=null;n++;ask()}}
+ if(n>=Q.length){const a=Date.now()/600;txt('🪔',cx+Math.cos(a)*95*s,cy+Math.sin(a)*60*s,40*s)}else petals=petals.filter(p=>p[1]<1);
+ for(const p of petals){p[1]+=p[2]*.016;if(p[1]>1)p[1]=0;dot(p[0]*W,p[1]*H,5,'#ff7a1a',3)}
+ requestAnimationFrame(draw)
+}
+start();requestAnimationFrame(draw);
+</script>
